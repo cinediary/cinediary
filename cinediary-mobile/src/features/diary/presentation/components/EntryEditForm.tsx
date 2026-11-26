@@ -23,6 +23,7 @@ import {
 } from '@/shared/ui';
 import { useUpdateEntry } from '../../application/diaryQueries';
 import {
+  addTag,
   limitReview,
   REPLY_POLICIES,
   REVIEW_MAX,
@@ -31,11 +32,12 @@ import {
   type EntryChanges,
   type EntryReplyChoice,
 } from '../../domain/diary';
+import { TagField } from './TagField';
 import { WatchedDateField } from './WatchedDateField';
 import { scopeLabel } from '../scopeLabel';
 
 /**
- * Editar uma entrada: data, nota, curtida, rever, review e "Contém spoiler". Mesma estrutura do
+ * Editar uma entrada: data, nota, curtida, rever, review, "Contém spoiler" e tags. Mesma estrutura do
  * registro rápido: o conteúdo rola e "Salvar alterações" fica fixo embaixo, logo acima do teclado.
  */
 export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
@@ -53,7 +55,9 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
     reviewText: entry.reviewText ?? '',
     containsSpoilers: entry.containsSpoilers,
     replyPolicy: entry.replyPolicy ?? 'DEFAULT',
+    tags: entry.tags,
   }));
+  const [typedTag, setTypedTag] = useState('');
   const me = useMe();
   const [pickingReplies, setPickingReplies] = useState(false);
   const ac = strings.account;
@@ -97,7 +101,7 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
   const onSave = async () => {
     try {
       const review = draft.reviewText?.trim() || null;
-      await update.mutateAsync({ ...draft, reviewText: review, containsSpoilers: !!review && draft.containsSpoilers });
+      await update.mutateAsync({ ...draft, tags: addTag(draft.tags, typedTag), reviewText: review, containsSpoilers: !!review && draft.containsSpoilers });
       const companionsSaved = picked === null || (await saveEntryCompanions(entry.id, picked.map((c) => c.username)));
       sheet?.close();
       toast(companionsSaved ? t.entrySaved : ct.saveError);
@@ -169,6 +173,7 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
             onSwitchChange={(containsSpoilers) => set({ containsSpoilers })}
           />
         ) : null}
+        <TagField tags={draft.tags} onChange={(tags) => set({ tags })} typed={typedTag} onTypedChange={setTypedTag} />
         <ListRow
           icon={<ChatCircle size={20} color={colors.ink700} />}
           label={ac.replyPolicy}
