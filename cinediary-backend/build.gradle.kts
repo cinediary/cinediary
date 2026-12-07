@@ -41,7 +41,7 @@ dependencies {
     runtimeOnly("org.postgresql:postgresql")
 
     // Webhooks do Clerk assinados pelo Svix
-    implementation("com.svix:svix:2.10.0")
+    implementation("com.svix:svix:2.11.2")
 
     // Spring Modulith: fronteiras de módulo + Event Publication Registry (Outbox nativo em event_publication)
     implementation("org.springframework.modulith:spring-modulith-starter-jpa")
