@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, BookmarkSimple, Check, EyeSlash, Heart, PencilSimple, UsersThree } from 'phosphor-react-native';
+import { ArrowCounterClockwise, BookmarkSimple, Check, EyeSlash, Heart, PencilSimple, Tag, UsersThree } from 'phosphor-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import type { SeriesStatus, TitleDetail } from '@/features/catalog/domain/title';
@@ -24,7 +24,7 @@ import {
 import { nav } from '@/shared/ui/navigation/nav';
 import { useQuickLog } from '../../application/useQuickLog';
 import { REVIEW_MAX, type EntryScope } from '../../domain/diary';
-import { TagField } from './TagField';
+import { TagEditSheet } from './TagEditSheet';
 import { WatchedDateField } from './WatchedDateField';
 
 const STATUSES: SeriesStatus[] = ['WATCHING', 'COMPLETED', 'DROPPED'];
@@ -62,7 +62,7 @@ export function QuickLogForm({
   const c = strings.catalog;
   const toast = useToast();
   const sheet = useBottomSheet();
-  const { draft, update, cta, isSeries, companions, setCompanions, typedTag, setTypedTag, submit, isSaving } = useQuickLog(title, { undated, scope, date, fromEntry, markedBy });
+  const { draft, update, cta, isSeries, companions, setCompanions, submit, isSaving } = useQuickLog(title, { undated, scope, date, fromEntry, markedBy });
   const ct = strings.social.companions;
   // "Vi com…" e a review abrem em cartões colados no teclado, por cima do sheet: o formulário fica sempre do
   // mesmo tamanho (antes os dois abriam dentro dele e empurravam o resto para baixo).
@@ -83,6 +83,8 @@ export function QuickLogForm({
         onClose={overlay.hide}
       />,
     );
+  const openTags = () =>
+    overlay.show(<TagEditSheet initialTags={draft.tags} onDone={(tags) => update({ tags })} onClose={overlay.hide} />);
   // Parte da série (episódio/temporada) ou o filme: mostra data, rever e review.
   const datedLog = !!scope || (!isSeries && draft.watched);
 
@@ -227,7 +229,13 @@ export function QuickLogForm({
                 onSwitchChange={(containsSpoilers) => update({ containsSpoilers })}
               />
             ) : null}
-            <TagField tags={draft.tags} onChange={(tags) => update({ tags })} typed={typedTag} onTypedChange={setTypedTag} />
+            <ListRow
+              icon={<Tag size={20} color={colors.ink700} />}
+              label={draft.tags.length ? t.tagsTitle : t.addTags}
+              hint={draft.tags.map((tag) => `#${tag}`).join(' ') || undefined}
+              hintLines={2}
+              onPress={openTags}
+            />
           </>
         )}
 

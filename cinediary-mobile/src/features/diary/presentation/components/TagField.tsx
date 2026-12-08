@@ -22,11 +22,13 @@ export function TagField({
   onChange,
   typed,
   onTypedChange,
+  autoFocus = false,
 }: {
   tags: string[];
   onChange: (next: string[]) => void;
   typed: string;
   onTypedChange: (text: string) => void;
+  autoFocus?: boolean;
 }) {
   const styles = useStyles();
   const colors = useColors();
@@ -82,6 +84,7 @@ export function TagField({
         {full ? null : (
           <TextInput
             ref={input}
+            autoFocus={autoFocus}
             value={typed}
             onChangeText={onText}
             onSubmitEditing={() => {

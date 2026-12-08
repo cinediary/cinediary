@@ -80,6 +80,7 @@ export const diary: Strings['diary'] = {
   spoilerBadge: 'Contiene spoiler · Toca para ver',
   tagsRow: 'Etiquetas (opcional)',
   tagsTitle: 'Etiquetas',
+  addTags: 'Añadir etiquetas',
   tagsHint: (max: number, length: number) => `Hasta ${max} etiquetas, de hasta ${length} caracteres cada una.`,
   tagRemove: (tag: string) => `Quitar la etiqueta ${tag}`,
   tagFilter: (tag: string) => `Ver los registros con la etiqueta ${tag}`,

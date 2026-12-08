@@ -1,4 +1,4 @@
-import { ArrowCounterClockwise, ChatCircle, EyeSlash, Heart, PencilSimple, UsersThree } from 'phosphor-react-native';
+import { ArrowCounterClockwise, ChatCircle, EyeSlash, Heart, PencilSimple, Tag, UsersThree } from 'phosphor-react-native';
 import { useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -23,7 +23,6 @@ import {
 } from '@/shared/ui';
 import { useUpdateEntry } from '../../application/diaryQueries';
 import {
-  addTag,
   limitReview,
   REPLY_POLICIES,
   REVIEW_MAX,
@@ -32,7 +31,7 @@ import {
   type EntryChanges,
   type EntryReplyChoice,
 } from '../../domain/diary';
-import { TagField } from './TagField';
+import { TagEditSheet } from './TagEditSheet';
 import { WatchedDateField } from './WatchedDateField';
 import { scopeLabel } from '../scopeLabel';
 
@@ -57,7 +56,6 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
     replyPolicy: entry.replyPolicy ?? 'DEFAULT',
     tags: entry.tags,
   }));
-  const [typedTag, setTypedTag] = useState('');
   const me = useMe();
   const [pickingReplies, setPickingReplies] = useState(false);
   const ac = strings.account;
@@ -97,11 +95,12 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
         onClose={overlay.hide}
       />,
     );
+  const openTags = () => overlay.show(<TagEditSheet initialTags={draft.tags} onDone={(tags) => set({ tags })} onClose={overlay.hide} />);
 
   const onSave = async () => {
     try {
       const review = draft.reviewText?.trim() || null;
-      await update.mutateAsync({ ...draft, tags: addTag(draft.tags, typedTag), reviewText: review, containsSpoilers: !!review && draft.containsSpoilers });
+      await update.mutateAsync({ ...draft, reviewText: review, containsSpoilers: !!review && draft.containsSpoilers });
       const companionsSaved = picked === null || (await saveEntryCompanions(entry.id, picked.map((c) => c.username)));
       sheet?.close();
       toast(companionsSaved ? t.entrySaved : ct.saveError);
@@ -173,7 +172,13 @@ export function EntryEditForm({ entry }: { entry: DiaryEntry }) {
             onSwitchChange={(containsSpoilers) => set({ containsSpoilers })}
           />
         ) : null}
-        <TagField tags={draft.tags} onChange={(tags) => set({ tags })} typed={typedTag} onTypedChange={setTypedTag} />
+        <ListRow
+          icon={<Tag size={20} color={colors.ink700} />}
+          label={draft.tags.length ? t.tagsTitle : t.addTags}
+          hint={draft.tags.map((tag) => `#${tag}`).join(' ') || undefined}
+          hintLines={2}
+          onPress={openTags}
+        />
         <ListRow
           icon={<ChatCircle size={20} color={colors.ink700} />}
           label={ac.replyPolicy}
