@@ -79,6 +79,7 @@ export const diary = {
   spoilerBadge: 'Contém spoiler · Toque para ver',
   tagsRow: 'Tags (opcional)',
   tagsTitle: 'Tags',
+  addTags: 'Adicionar tags',
   tagsHint: (max: number, length: number) => `Até ${max} tags, com até ${length} caracteres cada.`,
   tagRemove: (tag: string) => `Remover a tag ${tag}`,
   tagFilter: (tag: string) => `Ver os registros com a tag ${tag}`,
