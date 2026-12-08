@@ -24,6 +24,7 @@ import {
 import { nav } from '@/shared/ui/navigation/nav';
 import { useQuickLog } from '../../application/useQuickLog';
 import { REVIEW_MAX, type EntryScope } from '../../domain/diary';
+import { TagField } from './TagField';
 import { WatchedDateField } from './WatchedDateField';
 
 const STATUSES: SeriesStatus[] = ['WATCHING', 'COMPLETED', 'DROPPED'];
@@ -61,7 +62,7 @@ export function QuickLogForm({
   const c = strings.catalog;
   const toast = useToast();
   const sheet = useBottomSheet();
-  const { draft, update, cta, isSeries, companions, setCompanions, submit, isSaving } = useQuickLog(title, { undated, scope, date, fromEntry, markedBy });
+  const { draft, update, cta, isSeries, companions, setCompanions, typedTag, setTypedTag, submit, isSaving } = useQuickLog(title, { undated, scope, date, fromEntry, markedBy });
   const ct = strings.social.companions;
   // "Vi com…" e a review abrem em cartões colados no teclado, por cima do sheet: o formulário fica sempre do
   // mesmo tamanho (antes os dois abriam dentro dele e empurravam o resto para baixo).
@@ -226,6 +227,7 @@ export function QuickLogForm({
                 onSwitchChange={(containsSpoilers) => update({ containsSpoilers })}
               />
             ) : null}
+            <TagField tags={draft.tags} onChange={(tags) => update({ tags })} typed={typedTag} onTypedChange={setTypedTag} />
           </>
         )}
 

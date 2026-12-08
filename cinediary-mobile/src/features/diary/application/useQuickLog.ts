@@ -7,7 +7,7 @@ import { linkLoggedEntry, saveEntryCompanions } from '@/features/social/applicat
 import type { Actor } from '@/features/social/domain/social';
 import { analytics } from '@/shared/analytics/analytics';
 import { toIsoDate } from '@/shared/i18n';
-import { hasLoggedScope, initialDraft, isLoggable, quickLogCta, type EntryScope, type QuickLogCta, type QuickLogDraft } from '../domain/diary';
+import { addTag, hasLoggedScope, initialDraft, isLoggable, quickLogCta, type EntryScope, type QuickLogCta, type QuickLogDraft } from '../domain/diary';
 import { diaryApi } from '../infrastructure/diaryApi';
 import { invalidateAfterLog, useTitleEntries } from './diaryQueries';
 
@@ -34,6 +34,8 @@ export function useQuickLog(
       ? { ...initialDraft(title.state, false, startDate, true), liked: false, rating: 0, inWatchlist: false }
       : initialDraft(title.state, isSeries, startDate, undated),
   );
+  const [typedTag, setTypedTag] = useState('');
+  const tags = addTag(draft.tags, typedTag);
   const touches = useRef(1);
   // "Vi com…": amigos marcados no registro (gravados depois da entrada, pelo social). Vindo de uma marcação aceita,
   // quem te marcou já vem na lista.
@@ -83,6 +85,7 @@ export function useQuickLog(
           isRewatch,
           reviewText: draft.reviewText.trim() || null,
           containsSpoilers: !!draft.reviewText.trim() && draft.containsSpoilers,
+          tags,
           scope,
         });
         return { cta: 'log', companionsSaved: await markCompanions(entry.id) };
@@ -102,6 +105,7 @@ export function useQuickLog(
           isRewatch,
           reviewText: draft.reviewText.trim() || null,
           containsSpoilers: !!draft.reviewText.trim() && draft.containsSpoilers,
+          tags,
         });
         return { cta, companionsSaved: await markCompanions(entry.id) };
       }
@@ -120,6 +124,7 @@ export function useQuickLog(
           touch_count: touches.current,
           scope: scope ? (scope.episode ? 'episode' : 'season') : 'title',
           companions_count: companions.length,
+          has_tags: tags.length > 0,
         });
       }
       invalidateAfterLog();
@@ -134,6 +139,8 @@ export function useQuickLog(
     isSeries,
     companions,
     setCompanions,
+    typedTag,
+    setTypedTag,
     submit: mutation.mutateAsync,
     isSaving: mutation.isPending,
   };
